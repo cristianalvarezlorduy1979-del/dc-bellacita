@@ -1,0 +1,42 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-bellacita}:${POSTGRES_PASSWORD:-cambia_esta_clave_segura}@postgres:5432/${POSTGRES_DB:-bellacita}?schema=public
+      - SESSION_SECRET=${SESSION_SECRET:-genera_una_clave_larga_aleatoria_aqui}
+      - SEED_DEMO_DATA=${SEED_DEMO_DATA:-true}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-bellacita}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-cambia_esta_clave_segura}
+      - POSTGRES_DB=${POSTGRES_DB:-bellacita}
+    volumes:
+      - bellacita_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bellacita} -d ${POSTGRES_DB:-bellacita}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  bellacita_pgdata:

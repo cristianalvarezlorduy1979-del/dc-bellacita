@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+prisma/*.db
+prisma/*.db-journal
+formato-datos-personales-pep/
+*.pdf
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
